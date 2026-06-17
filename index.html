@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Memorandum - Air8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    color: #1a1a2e;
+    background: #f0f2f5;
+    line-height: 1.5;
+  }
+
+  /* ===== TOOLBAR ===== */
+  #toolbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    background: #1a1a2e;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    flex-wrap: wrap;
+  }
+  #toolbar .logo {
+    font-weight: 700;
+    font-size: 14px;
+    color: #2563eb;
+    letter-spacing: 0.05em;
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+  #toolbar .logo span { color: #fff; font-weight: 300; }
+  #toolbar input[type="text"] {
+    background: #2d2d4a;
+    border: 1px solid #44446a;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    width: 180px;
+    outline: none;
+  }
+  #toolbar input[type="text"]::placeholder { color: #888; }
+  .tb-btn {
+    background: #2d2d4a;
+    border: 1px solid #44446a;
+    color: #ccc;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tb-btn:hover { background: #3d3d5a; color: #fff; }
+  .tb-btn.primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+    font-weight: 600;
+  }
+  .tb-btn.primary:hover { background: #ea6c0a; }
+  .tb-sep { width: 1px; height: 24px; background: #44446a; }
+
+  /* ===== PAGE LAYOUT ===== */
+  #page {
+    max-width: 880px;
+    margin: 70px auto 40px;
+    background: #fff;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.12);
+    padding: 40px 48px;
+  }
+
+  /* ===== SECTION STRUCTURE ===== */
+  .section {
+    margin-bottom: 28px;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #fff;
+    background: #2563eb;
+    padding: 6px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title .num {
+    background: rgba(255,255,255,0.25);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+  .subsection-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #2563eb;
+    border-bottom: 2px solid #fed7aa;
+    padding-bottom: 4px;
+    margin: 16px 0 10px;
+  }
+
+  /* ===== EDITABLE FIELDS ===== */
+  [contenteditable="true"] {
+    outline: none;
+    border-radius: 3px;
+    transition: background 0.15s;
+    min-height: 1em;
+  }
+  [contenteditable="true"]:hover,
+  [contenteditable="true"]:focus {
+    background: #eff6ff;
+    box-shadow: 0 0 0 1px #bfdbfe;
+  }
+  [contenteditable="true"][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: #94a3b8;
+    font-style: italic;
+    pointer-events: none;
+  }
+
+  input[type="text"].editable,
+  input[type="number"].editable,
+  input[type="date"].editable,
+  select.editable {
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    padding: 2px 6px;
+    border-radius: 3px;
+    outline: none;
+    transition: all 0.15s;
+    width: 100%;
+  }
+  input[type="text"].editable:hover,
+  input[type="number"].editable:hover,
+  input[type="date"].editable:hover,
+  select.editable:hover,
+  input[type="text"].editable:focus,
+  input[type="number"].editable:focus,
+  input[type="date"].editable:focus,
+  select.editable:focus {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+  input[type="number"].editable {
+    text-align: right;
+    -moz-appearance: textfield;
+  }
+  input[type="number"].editable::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .calc { color: #64748b; font-style: italic; }
+
+  /* ===== HEADER SECTION ===== */
+  .cm-header {
+    border: 2px solid #2563eb;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+  .cm-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #1a1a2e;
+    border-bottom: 3px solid #2563eb;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .header-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 24px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px dotted #e2e8f0;
+  }
+  .header-row:last-child { border-bottom: none; }
+  .header-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    min-width: 130px;
+    flex-shrink: 0;
+  }
+  .header-value {
+    font-size: 13px;
+    font-weight: 500;
+    flex: 1;
+  }
+  .risk-cat-row {
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px dotted #e2e8f0;
+    border-top: 1px dotted #e2e8f0;
+  }
+  .risk-cat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    min-width: 100px;
+  }
+  .risk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .risk-badge.current { background: #fef3c7; color: #b45309; }
+  .risk-badge.proposed { background: #dcfce7; color: #15803d; }
+
+  /* ===== TABLES ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 7px 10px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+  th.left { text-align: left; }
+  td {
+    border: 1px solid #e2e8f0;
+    padding: 5px 8px;
+    vertical-align: middle;
+  }
+  td.label {
+    font-weight: 500;
+    color: #374151;
+    background: #f8fafc;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  td.label.indent { padding-left: 20px; font-weight: 400; color: #64748b; }
+  td.num-cell { text-align: right; min-width: 72px; }
+  td.pct-cell { text-align: center; min-width: 60px; color: #64748b; }
+  td.highlight-cell { min-width: 160px; }
+  tr:nth-child(even) td:not(.label) { background: #fafafa; }
+  tr.group-row td { background: #f1f5f9; font-weight: 600; }
+  tr.total-row td { background: #fff7ed; font-weight: 700; border-top: 2px solid #2563eb; }
+
+  /* ===== RICH TEXT AREA ===== */
+  .rich-area {
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 10px 14px;
+    min-height: 80px;
+    line-height: 1.6;
+    font-size: 13px;
+  }
+
+  /* ===== TWO COLUMN ===== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .info-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 12px;
+  }
+  .info-box-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #2563eb;
+    border-bottom: 1px solid #fed7aa;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px dotted #f1f5f9;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 500;
+    min-width: 110px;
+    flex-shrink: 0;
+  }
+  .info-value { flex: 1; font-size: 12px; }
+
+  /* ===== RATINGS BOX ===== */
+  .ratings-box {
+    border: 1px solid #fed7aa;
+    border-radius: 4px;
+    background: #fff7ed;
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .ratings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .rating-item { text-align: center; }
+  .rating-item .r-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; }
+  .rating-item .r-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2563eb;
+  }
+
+  /* ===== RISKS TABLE ===== */
+  .risk-table td.risk-low { color: #15803d; font-weight: 600; }
+  .risk-table td.risk-medium { color: #b45309; font-weight: 600; }
+  .risk-table td.risk-high { color: #dc2626; font-weight: 600; }
+  .add-row-btn {
+    background: none;
+    border: 1px dashed #2563eb;
+    color: #2563eb;
+    padding: 5px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.15s;
+  }
+  .add-row-btn:hover { background: #fff7ed; }
+  .del-row-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 4px;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+  .del-row-btn:hover { color: #dc2626; }
+
+  /* ===== RECOMMENDATION ===== */
+  .rec-status-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .rec-points { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .rec-point {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .rec-num {
+    background: #2563eb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ===== FOOTER ===== */
+  .approval-row {
+    border-top: 2px solid #2563eb;
+    margin-top: 24px;
+    padding-top: 12px;
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+  }
+  .approval-col { text-align: center; flex: 1; }
+  .approval-line {
+    border-bottom: 1px solid #1a1a2e;
+    height: 30px;
+    margin-bottom: 4px;
+  }
+  .approval-label { font-size: 11px; color: #64748b; font-weight: 500; }
+
+  /* ===== PRINT ===== */
+  @media print {
+    body { background: #fff; font-size: 11px; }
+    #toolbar { display: none !important; }
+    #page {
+      margin: 0;
+      padding: 20px 28px;
+      box-shadow: none;
+      max-width: 100%;
+    }
+    [contenteditable="true"]:hover,
+    [contenteditable="true"]:focus,
+    [contenteditable="true"] {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    input.editable,
+    select.editable {
+      background: transparent !important;
+      border-color: transparent !important;
+    }
+    .add-row-btn, .del-row-btn { display: none !important; }
+    table { font-size: 10px; }
+    .section { page-break-inside: avoid; }
+  }
+
+  /* ===== MISC ===== */
+  .orange { color: #2563eb; }
+  hr.divider { border: none; border-top: 1px solid #e2e8f0; margin: 16px 0; }
+  .small-note { font-size: 11px; color: #94a3b8; font-style: italic; margin-top: 4px; }
+  .inline-flex { display: inline-flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+
+<!-- ===== TOOLBAR ===== -->
+<div id="toolbar">
+  <div class="logo">AIR8 <span>CREDIT MEMO</span></div>
+  <div class="tb-sep"></div>
+  <input type="text" id="buyer-search" placeholder="Enter buyer name..." onkeydown="if(event.key==='Enter')generateCM()" style="width:200px">
+  <select id="product-select" style="padding:5px 8px;border-radius:5px;border:1px solid rgba(255,255,255,.2);background:#1e2230;color:#e2e8f0;font-size:11px;cursor:pointer">
+    <option value="ARP" selected>ARP (default)</option>
+    <option value="MiniARP">Mini ARP</option>
+    <option value="PreShipment">Pre-shipment Loan</option>
+  </select>
+  <input type="number" id="oa-days" value="90" min="1" max="180" style="width:60px;padding:5px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.2);background:#1e2230;color:#e2e8f0;font-size:11px" title="OA days">
+  <span style="font-size:10px;color:#6b7280">days</span>
+  <button class="tb-btn primary" id="gen-btn" onclick="generateCM()">⚡ Generate</button>
+  <span id="generate-msg" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:5px;padding:4px 10px;font-size:10px;max-width:380px;"></span>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="saveDraft()">💾 Save Draft</button>
+  <button class="tb-btn" onclick="loadSaved()">📂 Load Saved</button>
+  <button class="tb-btn" onclick="clearForm()">✕ Clear</button>
+  <button class="tb-btn primary" onclick="window.print()">🖨 Export PDF</button>
+</div>
+
+<!-- ===== MAIN PAGE ===== -->
+<div id="page">
+
+  <!-- CM TITLE -->
+  <div class="cm-header">
+    <div class="cm-title">CREDIT MEMORANDUM</div>
+    <div class="header-grid">
+      <div class="header-row">
+        <span class="header-label">Date</span>
+        <span class="header-value"><input type="date" class="editable" id="h-date"></span>
+      </div>
+      <div class="header-row">
+        <span class="header-label">Approval Level</span>
+        <span class="header-value" style="color:#2563eb;font-weight:700;" id="h-approval">Credit Committee</span>
+      </div>
+      <div class="header-row">
+        <span class="header-label">Buyer Group</span>
+        <span class="header-value"><input type="text" class="editable" id="h-buyer-group" placeholder="Buyer Group Name"></span>
+      </div>
+      <div class="header-row">
+        <span class="header-label">Buyer Name</span>
+        <span class="header-value"><input type="text" class="editable" id="h-buyer-name" placeholder="Obligor Legal Name"></span>
+      </div>
+      <div class="header-row">
+        <span class="header-label">Market Cap / Ext Rating</span>
+        <span class="header-value"><input type="text" class="editable" id="h-mktcap" placeholder="e.g. USD 12B / BB+"></span>
+      </div>
+      <div class="header-row">
+        <span class="header-label">Country of Incorporation</span>
+        <span class="header-value"><input type="text" class="editable" id="h-country" placeholder="Country"></span>
+      </div>
+      <div class="header-row">
+        <span class="header-label">Business Activities</span>
+        <span class="header-value"><input type="text" class="editable" id="h-business" placeholder="e.g. Membership Warehouse Club"></span>
+      </div>
+      <div class="header-row">
+        <span class="header-label">Products Sourced</span>
+        <span class="header-value"><input type="text" class="editable" id="h-products" placeholder="e.g. Apparels, footwear..."></span>
+      </div>
+      <div class="header-row">
+        <span class="header-label">Annual Review - Last</span>
+        <span class="header-value"><input type="date" class="editable" id="h-review-last"></span>
+      </div>
+      <div class="header-row">
+        <span class="header-label">Annual Review - Next</span>
+        <span class="header-value"><input type="date" class="editable" id="h-review-next"></span>
+      </div>
+    </div>
+
+    <div class="risk-cat-row" style="margin-top:10px;">
+      <span class="risk-cat-label">Risk Category</span>
+      <span class="risk-badge current">
+        Current: <select class="editable" id="h-risk-current" style="background:transparent;border:none;font-weight:700;color:#b45309;width:auto;">
+          <option>A</option><option selected>B</option><option>C</option><option>D</option>
+        </select>
+        <input type="text" class="editable" id="h-risk-current-score" placeholder="score" style="width:40px;font-size:11px;text-align:center;">
+      </span>
+      <span class="risk-badge proposed">
+        Proposed: <select class="editable" id="h-risk-proposed" style="background:transparent;border:none;font-weight:700;color:#15803d;width:auto;">
+          <option>A</option><option selected>B</option><option>C</option><option>D</option>
+        </select>
+        <input type="text" class="editable" id="h-risk-proposed-score" placeholder="score" style="width:40px;font-size:11px;text-align:center;">
+      </span>
+    </div>
+  </div>
+
+  <!-- SECTION 1: EXECUTIVE SUMMARY -->
+  <div class="section">
+    <div class="section-title"><span class="num">1</span> EXECUTIVE SUMMARY</div>
+    <div class="rich-area" contenteditable="true" id="s1-summary"
+      data-placeholder="Summarize: background, business operations, years of operation, key markets and market position. If subsidiary: strategic importance. If existing: relationship history and payment behavior."></div>
+
+    <div class="subsection-title" style="margin-top:14px;">Requests</div>
+    <ol style="padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+      <li>
+        <span>To </span>
+        <select class="editable" id="s1-req-action" style="width:auto;display:inline-block;">
+          <option>renew</option><option>new</option>
+        </select>
+        <span> </span>
+        <input type="text" class="editable" id="s1-req-product" placeholder="product type" style="width:130px;display:inline-block;">
+        <span> limit of USD</span>
+        <input type="number" class="editable" id="s1-req-usd" placeholder="0.0" style="width:60px;display:inline-block;text-align:right;">
+        <span>m with financing tenor up to </span>
+        <input type="number" class="editable" id="s1-req-tenor" placeholder="90" style="width:50px;display:inline-block;text-align:right;">
+        <span> days @ advance ratio up to </span>
+        <input type="number" class="editable" id="s1-req-ar" placeholder="100" style="width:50px;display:inline-block;text-align:right;">
+        <span>%.</span>
+      </li>
+      <li>
+        <span>Risk cat </span>
+        <select class="editable" id="s1-riskcat-verb" style="width:auto;display:inline-block;">
+          <option>proposed</option><option>reaffirmed</option>
+        </select>
+        <span> at '</span>
+        <input type="text" class="editable" id="s1-riskcat-val" placeholder="B" style="width:30px;display:inline-block;text-align:center;">
+        <span>' based on FY</span>
+        <input type="text" class="editable" id="s1-riskcat-fy" placeholder="24" style="width:30px;display:inline-block;text-align:center;">
+        <span> financials - </span>
+        <span contenteditable="true" class="editable" style="min-width:120px;display:inline;" data-placeholder="justification">justification</span>.
+      </li>
+    </ol>
+
+    <div class="subsection-title" style="margin-top:14px;">Exceptions</div>
+    <div class="rich-area" contenteditable="true" id="s1-exceptions" data-placeholder="List any exceptions to standard terms, or state 'None'."></div>
+  </div>
+
+  <!-- SECTION 2: BUYER INFORMATION -->
+  <div class="section">
+    <div class="section-title"><span class="num">2</span> BUYER INFORMATION</div>
+    <div class="two-col">
+      <div class="info-box">
+        <div class="info-box-title">Company Details</div>
+        <div class="info-row">
+          <span class="info-label">Group / Parent Legal</span>
+          <span class="info-value"><input type="text" class="editable" id="s2-group" placeholder="Group Name"></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Obligor Legal Name</span>
+          <span class="info-value"><input type="text" class="editable" id="s2-obligor" placeholder="Obligor Name"></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Country</span>
+          <span class="info-value"><input type="text" class="editable" id="s2-country" placeholder="Country of Incorporation"></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Website</span>
+          <span class="info-value"><input type="text" class="editable" id="s2-website" placeholder="https://"></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Ticker / Exchange</span>
+          <span class="info-value"><input type="text" class="editable" id="s2-ticker" placeholder="e.g. NYSE: BJ"></span>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">Buyer's Core Business</div>
+        <div class="info-row">
+          <span class="info-label">Business Activities</span>
+          <span class="info-value"><input type="text" class="editable" id="s2-biz" placeholder="Core business description"></span>
+        </div>
+        <div class="info-row" style="align-items:flex-start;">
+          <span class="info-label" style="padding-top:2px;">Key Customers / Revenue %</span>
+          <span class="info-value">
+            <div contenteditable="true" class="rich-area" id="s2-customers" style="min-height:50px;" data-placeholder="Key customers and revenue % by country/segment..."></div>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ratings-box">
+      <div class="info-box-title" style="color:#92400e;">Credit Ratings</div>
+      <div class="ratings-grid">
+        <div class="rating-item">
+          <div class="r-label">Market Cap (USD)</div>
+          <div><input type="text" class="editable" id="s2-mktcap" placeholder="e.g. 12.5B" style="text-align:center;font-size:16px;font-weight:700;color:#2563eb;"></div>
+        </div>
+        <div class="rating-item">
+          <div class="r-label">S&amp;P / Moody's / Fitch</div>
+          <div style="display:flex;gap:4px;justify-content:center;">
+            <input type="text" class="editable" id="s2-sp" placeholder="BB+" style="width:55px;text-align:center;font-weight:700;font-size:13px;">
+            <span style="color:#94a3b8;">/</span>
+            <input type="text" class="editable" id="s2-moodys" placeholder="Ba1" style="width:55px;text-align:center;font-weight:700;font-size:13px;">
+            <span style="color:#94a3b8;">/</span>
+            <input type="text" class="editable" id="s2-fitch" placeholder="BB+" style="width:55px;text-align:center;font-weight:700;font-size:13px;">
+          </div>
+        </div>
+        <div class="rating-item">
+          <div class="r-label">Air8 Obligor Rating</div>
+          <div style="display:flex;gap:6px;justify-content:center;align-items:center;">
+            <span style="font-size:11px;color:#9ca3af;">Current:</span>
+            <input type="text" class="editable" id="s2-air8-current" placeholder="B/61" style="width:60px;text-align:center;font-weight:700;font-size:13px;color:#b45309;">
+            <span style="font-size:11px;color:#9ca3af;">→ Proposed:</span>
+            <input type="text" class="editable" id="s2-air8-proposed" placeholder="B/61" style="width:60px;text-align:center;font-weight:700;font-size:13px;color:#15803d;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: FINANCIAL HIGHLIGHTS -->
+  <div class="section">
+    <div class="section-title"><span class="num">3</span> FINANCIAL HIGHLIGHTS</div>
+    <table id="tbl-highlights">
+      <thead>
+        <tr>
+          <th class="left" style="min-width:160px;">(US$'m)</th>
+          <th>FY2022</th>
+          <th>FY2023</th>
+          <th>FY2024</th>
+          <th style="background:#374151;">23 vs 22%</th>
+          <th style="background:#374151;">24 vs 23%</th>
+        </tr>
+      </thead>
+      <tbody id="highlights-body">
+        <!-- rows generated by JS -->
+      </tbody>
+    </table>
+    <p class="small-note">* % columns auto-calculate based on Turnover rows. GP% and EBITDA Margin shown where applicable.</p>
+  </div>
+
+  <!-- SECTION 4: CREDIT LIMITS -->
+  <div class="section">
+    <div class="section-title"><span class="num">4</span> CREDIT LIMITS</div>
+
+    <div class="subsection-title">A - Group Credit Limit Summary</div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Entity</th>
+            <th colspan="3">Clean Limits</th>
+            <th>Secured</th>
+            <th>Total Proposed</th>
+            <th>Total Existing</th>
+            <th>Insurance Limit</th>
+            <th>Insurance Co</th>
+            <th>Tenor (d)</th>
+            <th>Adv. Ratio %</th>
+            <th>Peak W/C</th>
+            <th>Avg W/C</th>
+            <th>Credit Days</th>
+            <th>Pmt Delay</th>
+            <th>Dilution %</th>
+          </tr>
+          <tr style="background:#374151;">
+            <th></th>
+            <th style="background:#374151;font-size:10px;">Pre-ship</th>
+            <th style="background:#374151;font-size:10px;">Post/Comm</th>
+            <th style="background:#374151;font-size:10px;">Residual</th>
+            <th colspan="12"></th>
+          </tr>
+        </thead>
+        <tbody id="cl-a-body">
+          <!-- generated by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="subsection-title">B - Air8 ARP Turnover</div>
+    <table>
+      <thead>
+        <tr>
+          <th class="left">Period</th>
+          <th>Trade Product</th>
+          <th>GMV (US$m)</th>
+          <th>Pricing</th>
+          <th>Revenue (US$m)</th>
+          <th>Financed AR (US$m)</th>
+          <th>Peak W/C (US$m)</th>
+          <th>Avg W/C (US$m)</th>
+        </tr>
+      </thead>
+      <tbody id="cl-b-body">
+        <!-- generated by JS -->
+      </tbody>
+    </table>
+
+    <div class="subsection-title">C - Credit Limits - Air8 Detail</div>
+    <table>
+      <thead>
+        <tr>
+          <th class="left">Class</th>
+          <th>Product / Facility</th>
+          <th>Current Limit</th>
+          <th>Proposed Limit</th>
+          <th>Tenor</th>
+          <th>Security</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody id="cl-c-body">
+        <!-- generated by JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 5: KEY FINANCIAL METRICS -->
+  <div class="section">
+    <div class="section-title"><span class="num">5</span> KEY FINANCIAL METRICS</div>
+    <!-- Interest Expense / CA / CL inputs for derived ratios -->
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;background:#f8fafc;padding:10px 12px;border-radius:4px;border:1px solid #e2e8f0;">
+      <span style="font-size:11px;color:#64748b;font-weight:600;align-self:center;">RATIO INPUTS:</span>
+      <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+        Interest Expense (US$m):
+        <input type="number" class="editable" id="r-interest" placeholder="0.0" style="width:70px;" oninput="calcRatios()">
+      </label>
+      <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+        Current Assets (US$m):
+        <input type="number" class="editable" id="r-ca" placeholder="0.0" style="width:70px;" oninput="calcRatios()">
+      </label>
+      <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+        Current Liabilities (US$m):
+        <input type="number" class="editable" id="r-cl" placeholder="0.0" style="width:70px;" oninput="calcRatios()">
+      </label>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="tbl-metrics">
+        <thead>
+          <tr>
+            <th class="left" style="min-width:170px;">(US$'m)</th>
+            <th>FY2022</th>
+            <th>FY2023</th>
+            <th>FY2024</th>
+            <th style="background:#374151;">24 vs 23%</th>
+            <th>Latest Qtr</th>
+            <th>Prior Qtr</th>
+            <th style="background:#374151;">% Chg</th>
+            <th class="left" style="min-width:200px;background:#1a1a2e;">Key Highlights</th>
+          </tr>
+        </thead>
+        <tbody id="metrics-body">
+          <!-- generated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 6: LIQUIDITY METRICS -->
+  <div class="section">
+    <div class="section-title"><span class="num">6</span> LIQUIDITY METRICS</div>
+    <table>
+      <thead>
+        <tr>
+          <th class="left">(US$'m)</th>
+          <th>FY2022</th>
+          <th>FY2023</th>
+          <th>FY2024</th>
+          <th style="background:#374151;">24 vs 23%</th>
+          <th class="left" style="min-width:200px;">Key Highlights</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="label">Liquidity Headroom</td>
+          <td class="num-cell"><input type="number" class="editable" id="liq-22" placeholder="0.0" oninput="calcLiqYoY()"></td>
+          <td class="num-cell"><input type="number" class="editable" id="liq-23" placeholder="0.0" oninput="calcLiqYoY()"></td>
+          <td class="num-cell"><input type="number" class="editable" id="liq-24" placeholder="0.0" oninput="calcLiqYoY()"></td>
+          <td class="pct-cell calc" id="liq-yoy">-</td>
+          <td class="highlight-cell"><div contenteditable="true" class="rich-area" style="min-height:36px;" data-placeholder="Credit limit headroom / maturity date / covenants"></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 7: OBLIGOR RATINGS -->
+  <div class="section">
+    <div class="section-title"><span class="num">7</span> OBLIGOR RATINGS</div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;">
+      <span style="font-size:13px;font-weight:600;color:#374151;">Credit Score:</span>
+      <input type="text" class="editable" id="s7-score" placeholder="e.g. 61" style="width:80px;font-size:20px;font-weight:700;color:#2563eb;text-align:center;">
+      <span style="font-size:13px;color:#64748b;">/ 100</span>
+    </div>
+    <div class="rich-area" contenteditable="true" id="s7-rationale"
+      data-placeholder="Propose risk cat of 'X' / Reaffirm risk cat of 'X' based on FYxx. Compare with external rating. State if different from last approved. Justify the score components: profitability, leverage, liquidity, management quality, market position."></div>
+  </div>
+
+  <!-- SECTION 8: RECOMMENDATION -->
+  <div class="section">
+    <div class="section-title"><span class="num">8</span> RECOMMENDATION AND ACTION PLAN</div>
+    <div class="rec-status-wrap">
+      <span style="font-size:12px;font-weight:600;color:#64748b;">Status:</span>
+      <select class="editable" id="s8-status" onchange="updateStatusBadge()" style="font-weight:700;font-size:13px;width:auto;">
+        <option value="new">🆕 New</option>
+        <option value="grow">📈 Grow</option>
+        <option value="maintain" selected>✅ Maintain</option>
+        <option value="watchlist">⚠️ Watchlist</option>
+        <option value="high-risk">🔴 High Risk</option>
+        <option value="exit">🚪 Exit</option>
+      </select>
+    </div>
+    <ul class="rec-points">
+      <li class="rec-point">
+        <span class="rec-num">1</span>
+        <div class="rich-area" contenteditable="true" style="flex:1;" data-placeholder="Business strength and sustainability - describe the buyer's market position, competitive advantages, and operational resilience."></div>
+      </li>
+      <li class="rec-point">
+        <span class="rec-num">2</span>
+        <div class="rich-area" contenteditable="true" style="flex:1;" data-placeholder="Financial standing conclusion - summarize key financial metrics, leverage, liquidity, and overall financial health."></div>
+      </li>
+      <li class="rec-point">
+        <span class="rec-num">3</span>
+        <div class="rich-area" contenteditable="true" style="flex:1;" data-placeholder="Prospect / Outlook / Tariff impact - near-term business outlook, macroeconomic headwinds, and tariff exposure if applicable."></div>
+      </li>
+      <li class="rec-point">
+        <span class="rec-num">4</span>
+        <div class="rich-area" contenteditable="true" style="flex:1;" data-placeholder="Payment behavior / dilution history / limit and terms justification - describe payment track record, any delinquencies, dilution rate, and rationale for proposed limits and tenor."></div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- SECTION 9: KEY RISKS & MITIGANTS -->
+  <div class="section">
+    <div class="section-title"><span class="num">9</span> KEY RISKS &amp; MITIGANTS</div>
+    <table class="risk-table">
+      <thead>
+        <tr>
+          <th style="width:80px;">Risk Level</th>
+          <th class="left">Risk Description</th>
+          <th class="left">Mitigant</th>
+          <th style="width:32px;"></th>
+        </tr>
+      </thead>
+      <tbody id="risks-body">
+        <!-- generated by JS -->
+      </tbody>
+    </table>
+    <button class="add-row-btn" onclick="addRiskRow()">+ Add Risk Row</button>
+  </div>
+
+  <!-- APPROVAL SIGNATURES -->
+  <hr class="divider">
+  <div class="approval-row">
+    <div class="approval-col">
+      <div class="approval-line"></div>
+      <div class="approval-label">Prepared By</div>
+      <div><input type="text" class="editable" placeholder="Name / Date" style="text-align:center;width:150px;"></div>
+    </div>
+    <div class="approval-col">
+      <div class="approval-line"></div>
+      <div class="approval-label">Reviewed By</div>
+      <div><input type="text" class="editable" placeholder="Name / Date" style="text-align:center;width:150px;"></div>
+    </div>
+    <div class="approval-col">
+      <div class="approval-line"></div>
+      <div class="approval-label">Approved By</div>
+      <div><input type="text" class="editable" placeholder="Name / Date" style="text-align:center;width:150px;"></div>
+    </div>
+    <div class="approval-col">
+      <div class="approval-line"></div>
+      <div class="approval-label">Credit Committee</div>
+      <div><input type="text" class="editable" placeholder="Name / Date" style="text-align:center;width:150px;"></div>
+    </div>
+  </div>
+  <p class="small-note" style="text-align:center;margin-top:10px;">CONFIDENTIAL - FOR INTERNAL USE ONLY - AIR8 TRADE FINANCE</p>
+
+</div><!-- end #page -->
+
+<script>
+// ===== BUYER DATABASE =====
+const BUYERS = {
+  walmart: {
+    buyer_group: "Walmart Inc.",
+    buyer_name: "Walmart Inc.",
+    country: "United States of America",
+    ticker: "NASDAQ: WMT",
+    sp_rating: "AA/Stable",
+    moodys_rating: "Aa2/Stable",
+    fitch_rating: "AA/Stable",
+    db_rating: "-",
+    risk_category_current: "A",
+    risk_current_score: "-",
+    risk_category_proposed: "A",
+    risk_proposed_score: "-",
+    business: "Omnichannel retail - Walmart US (~69% revenue), Walmart International (~18%), Sam's Club (~13%). Key categories: grocery (58% of US revenue), general merchandise, health & wellness, e-commerce.",
+    products_sourced: "Apparel, footwear, accessories, home goods, hardgoods",
+    mktcap: "~USD 780B",
+    website: "https://www.walmart.com",
+    air8_limit: {
+      clean_residual: "TBD",
+      secured_post_shipment: "TBD",
+      total_usdm: "TBD",
+      insurance_limit_usdm: "TBD",
+      insurance_company: "TBD",
+      tenor_days: 90,
+      advance_ratio_pct: "TBD",
+      peak_wc: "TBD",
+      avg_wc: "TBD",
+      credit_days: 90,
+      payment_delay: "Prompt",
+      dilution_pct: 0
+    },
+    financials: {
+      revenue: [648125, 680985, 713163],
+      gp: [158966, 169597, 180438],
+      ebitda: [38500, 42300, 44000],
+      net_profit: [15511, 19436, 21893],
+      cash: [9935, 9536, 10700],
+      inventory: [54900, 57000, 59300],
+      debt_current: [5400, 4000, 5500],
+      debt_noncurrent: [36100, 35200, 34600],
+      equity: [83861, 91263, 99600],
+      fcf: [13000, 12400, 15000]
+    }
+  },
+  kontoor: {
+    buyer_group: "Kontoor Brands, Inc.",
+    buyer_name: "Kontoor Brands, Inc.",
+    country: "United States of America",
+    ticker: "NYSE: KTB",
+    sp_rating: "Not publicly rated",
+    moodys_rating: "Not publicly rated",
+    fitch_rating: "-",
+    db_rating: "-",
+    risk_category_current: "B",
+    risk_current_score: "-",
+    risk_category_proposed: "B",
+    risk_proposed_score: "-",
+    business: "Global lifestyle apparel - Wrangler\u00ae and Lee\u00ae brands. Wholesale (US + international) and DTC channels. Acquired Helly Hansen (premium outdoor) in 2025.",
+    products_sourced: "Apparel, footwear, accessories",
+    mktcap: "~USD 3.5B",
+    website: "https://www.kontoorbrands.com",
+    air8_limit: {
+      clean_residual: "TBD",
+      secured_post_shipment: "TBD",
+      total_usdm: "TBD",
+      insurance_limit_usdm: "TBD",
+      insurance_company: "TBD",
+      tenor_days: 90,
+      advance_ratio_pct: "TBD",
+      peak_wc: "TBD",
+      avg_wc: "TBD",
+      credit_days: 90,
+      payment_delay: "Prompt",
+      dilution_pct: 0
+    },
+    financials: {
+      revenue: [2561, 2589, 2609],
+      gp: [1049, 1100, 1161],
+      ebitda: [330, 395, 431],
+      net_profit: [102, 222, 249],
+      cash: [180, 270, 310],
+      inventory: [820, 640, 500],
+      debt_current: [50, 50, 50],
+      debt_noncurrent: [800, 730, 670],
+      equity: [380, 500, 600],
+      fcf: [65, 322, 324]
+    }
+  },
+  bjs: {
+    buyer_group: "BJ's Wholesale Club Holdings, Inc.",
+    buyer_name: "BJ's Wholesale Club Inc.",
+    country: "United States of America",
+    ticker: "NYSE: BJ",
+    sp_rating: "BB+/Stable",
+    moodys_rating: "Ba1",
+    fitch_rating: "-",
+    db_rating: "5A3",
+    risk_category_current: "B",
+    risk_current_score: "61",
+    risk_category_proposed: "B",
+    risk_proposed_score: "61",
+    business: "Membership Warehouse Club",
+    products_sourced: "Apparels, footwear, accessories and hardgoods",
+    mktcap: "~USD 11B",
+    website: "https://www.bjs.com",
+    air8_limit: {
+      clean_residual: 0.3,
+      secured_post_shipment: 2.8,
+      total_usdm: 3.1,
+      insurance_limit_usdm: 3.1,
+      insurance_company: "ECIC",
+      tenor_days: 90,
+      advance_ratio_pct: 100,
+      peak_wc: 0.9,
+      avg_wc: 0.6,
+      credit_days: 60,
+      payment_delay: "Prompt",
+      dilution_pct: 0
+    },
+    financials: {
+      revenue: [19300, 19300, 20000],
+      gp: [3378, 3282, 3500],
+      ebitda: [1200, 1150, 1250],
+      net_profit: [500, 490, 510],
+      cash: [34, 40, 34],
+      inventory: [1400, 1380, 1420],
+      debt_current: [200, 210, 220],
+      debt_noncurrent: [1500, 1450, 1400],
+      equity: [1100, 1150, 1200],
+      fcf: [600, 550, 620]
+    }
+  }
+};
+
+// ===== SECTION 3: HIGHLIGHTS TABLE ROWS =====
+const HIGHLIGHT_ROWS = [
+  { id: 'h-turnover', label: 'Turnover', derived: false },
+  { id: 'h-gp', label: 'GP%', derived: 'gp_pct' },
+  { id: 'h-ebitda', label: 'EBITDA', derived: false },
+  { id: 'h-debt', label: 'Debt', derived: false },
+  { id: 'h-equity', label: 'Equity', derived: false },
+  { id: 'h-fcf', label: 'Free Cash Flow', derived: false }
+];
+
+function buildHighlightsTable() {
+  const tbody = document.getElementById('highlights-body');
+  tbody.innerHTML = '';
+  HIGHLIGHT_ROWS.forEach(row => {
+    const tr = document.createElement('tr');
+    const isDerived = row.derived === 'gp_pct';
+    tr.innerHTML = `
+      <td class="label">${row.label}</td>
+      <td class="num-cell">${isDerived ? `<span class="calc" id="${row.id}-22">-</span>` : `<input type="number" class="editable" id="${row.id}-22" placeholder="0.0" oninput="calcHighlightsYoY()">`}</td>
+      <td class="num-cell">${isDerived ? `<span class="calc" id="${row.id}-23">-</span>` : `<input type="number" class="editable" id="${row.id}-23" placeholder="0.0" oninput="calcHighlightsYoY()">`}</td>
+      <td class="num-cell">${isDerived ? `<span class="calc" id="${row.id}-24">-</span>` : `<input type="number" class="editable" id="${row.id}-24" placeholder="0.0" oninput="calcHighlightsYoY()">`}</td>
+      <td class="pct-cell calc" id="${row.id}-yoy1">-</td>
+      <td class="pct-cell calc" id="${row.id}-yoy2">-</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function calcHighlightsYoY() {
+  // GP%
+  ['22','23','24'].forEach(yr => {
+    const rev = parseFloat(document.getElementById(`h-turnover-${yr}`)?.value) || 0;
+    const gp = parseFloat(document.getElementById(`h-ebitda-${yr}`)?.value) || 0;
+    const gpEl = document.getElementById(`h-gp-${yr}`);
+    if (gpEl) {
+      // GP% uses h-gp_ but stored in separate conceptual field - use actual GP field
+      const gpInput = document.getElementById(`h-gp-input-${yr}`);
+      // fallback: skip if no dedicated GP input (simplified)
+    }
+  });
+
+  // YoY %
+  HIGHLIGHT_ROWS.forEach(row => {
+    if (row.derived) return;
+    const v22 = parseFloat(document.getElementById(`${row.id}-22`)?.value);
+    const v23 = parseFloat(document.getElementById(`${row.id}-23`)?.value);
+    const v24 = parseFloat(document.getElementById(`${row.id}-24`)?.value);
+    const el1 = document.getElementById(`${row.id}-yoy1`);
+    const el2 = document.getElementById(`${row.id}-yoy2`);
+    if (el1) el1.textContent = calcPct(v22, v23);
+    if (el2) el2.textContent = calcPct(v23, v24);
+  });
+
+  // GP% derived rows
+  const rev = ['22','23','24'].map(yr => parseFloat(document.getElementById(`h-turnover-${yr}`)?.value) || 0);
+  const ebitda = ['22','23','24'].map(yr => parseFloat(document.getElementById(`h-ebitda-${yr}`)?.value) || 0);
+  ['22','23','24'].forEach((yr, i) => {
+    const gpPctEl = document.getElementById(`h-gp-${yr}`);
+    if (gpPctEl && rev[i]) {
+      const gp = parseFloat(document.getElementById(`h-gp-${yr}-input`)?.value) || 0;
+    }
+  });
+}
+
+// ===== SECTION 5: METRICS TABLE =====
+const METRIC_ROWS = [
+  { id: 'rev', label: 'Turnover', group: 'P&L', placeholder: 'Drivers for revenue growth/flat/decline. Highlight extraordinary items. Outlook for next 12-18 months including tariff impacts.' },
+  { id: 'gp', label: 'GP', group: 'P&L', placeholder: '' },
+  { id: 'gp_pct', label: 'GP%', group: 'P&L', derived: true, placeholder: '' },
+  { id: 'ebitda', label: 'EBITDA', group: 'P&L', placeholder: 'EBITDA drivers. Margin trend. One-offs.' },
+  { id: 'ebitda_m', label: 'EBITDA Margin %', group: 'P&L', derived: true, placeholder: '' },
+  { id: 'np', label: 'Net Profit', group: 'P&L', placeholder: 'Net profit trend. Tax rate changes.' },
+  { id: 'np_pct', label: 'Net Profit %', group: 'P&L', derived: true, placeholder: '' },
+  { id: 'cash', label: 'Cash & Bank', group: 'BS', placeholder: 'Identify material changes. Cash position quality.' },
+  { id: 'inv', label: 'Inventory', group: 'BS', placeholder: 'Inventory quality. Days of inventory.' },
+  { id: 'debt_c', label: 'Debt (Current)', group: 'BS', placeholder: 'Debt composition and maturity profile.' },
+  { id: 'debt_nc', label: 'Debt (Non-current)', group: 'BS', placeholder: 'Long-term debt structure, covenants.' },
+  { id: 'eq', label: 'Equity', group: 'BS', placeholder: 'Capital structure. How are assets financed.' },
+  { id: 'fcf', label: 'Free Cash Flow', group: 'FCF', placeholder: 'Changes in working capital, FCF generation strength.' },
+  { id: 'ccc', label: 'Cash Conv. Cycle (days)', group: 'Ratios', derived: false, placeholder: 'Working capital efficiency.' },
+  { id: 'nd_ebitda', label: 'Net Debt / EBITDA (x)', group: 'Ratios', derived: true, placeholder: '' },
+  { id: 'int_cov', label: 'EBITDA / Interest (x)', group: 'Ratios', derived: true, placeholder: '' },
+  { id: 'curr_ratio', label: 'Current Ratio (x)', group: 'Ratios', derived: true, placeholder: '' }
+];
+
+function buildMetricsTable() {
+  const tbody = document.getElementById('metrics-body');
+  tbody.innerHTML = '';
+  let lastGroup = null;
+  METRIC_ROWS.forEach(row => {
+    if (row.group !== lastGroup) {
+      const gtr = document.createElement('tr');
+      gtr.className = 'group-row';
+      gtr.innerHTML = `<td colspan="9" style="padding-left:8px;color:#2563eb;font-size:11px;letter-spacing:0.06em;">${row.group === 'P&L' ? '📊 INCOME STATEMENT' : row.group === 'BS' ? '📋 BALANCE SHEET' : row.group === 'FCF' ? '💵 CASH FLOW' : '📐 RATIOS'}</td>`;
+      tbody.appendChild(gtr);
+      lastGroup = row.group;
+    }
+    const tr = document.createElement('tr');
+    const isDerived = row.derived;
+    const periods = ['22','23','24','q-cur','q-prior'];
+    const cells = periods.map((p, i) => {
+      if (isDerived) {
+        return `<td class="${i < 3 ? 'num-cell' : 'num-cell'} calc" id="m-${row.id}-${p}">-</td>`;
+      }
+      return `<td class="num-cell"><input type="number" class="editable" id="m-${row.id}-${p}" placeholder="0.0" oninput="calcMetrics()"></td>`;
+    });
+    tr.innerHTML = `
+      <td class="label">${row.label}</td>
+      ${cells[0]}${cells[1]}${cells[2]}
+      <td class="pct-cell calc" id="m-${row.id}-yoy">-</td>
+      ${cells[3]}${cells[4]}
+      <td class="pct-cell calc" id="m-${row.id}-qoq">-</td>
+      <td class="highlight-cell"><div contenteditable="true" class="rich-area" style="min-height:32px;font-size:11px;" data-placeholder="${row.placeholder || ''}"></div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function getMetricVal(id, period) {
+  const el = document.getElementById(`m-${id}-${period}`);
+  if (!el) return null;
+  if (el.tagName === 'INPUT') return parseFloat(el.value) || null;
+  return null; // derived cells don't store values
+}
+
+function setDerived(id, period, val) {
+  const el = document.getElementById(`m-${id}-${period}`);
+  if (!el) return;
+  el.textContent = val === null || val === undefined ? '-' : typeof val === 'number' ? fmtNum(val) : val;
+}
+
+function fmtNum(n) {
+  if (n === null || n === undefined || isNaN(n)) return '-';
+  return n.toFixed(1);
+}
+
+function calcPct(a, b) {
+  if (!a || !b || isNaN(a) || isNaN(b)) return '-';
+  const pct = ((b - a) / Math.abs(a)) * 100;
+  return (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+}
+
+function calcMetrics() {
+  const periods = ['22','23','24','q-cur','q-prior'];
+
+  // Get raw values
+  const g = (id, p) => getMetricVal(id, p);
+
+  // Derived: GP%
+  periods.forEach(p => {
+    const rev = g('rev', p); const gp = g('gp', p);
+    setDerived('gp_pct', p, rev ? (gp / rev * 100) : null);
+    const ebitda = g('ebitda', p);
+    setDerived('ebitda_m', p, rev ? (ebitda / rev * 100) : null);
+    const np = g('np', p);
+    setDerived('np_pct', p, rev ? (np / rev * 100) : null);
+  });
+
+  // Net Debt / EBITDA
+  const interest = parseFloat(document.getElementById('r-interest')?.value) || null;
+  const ca = parseFloat(document.getElementById('r-ca')?.value) || null;
+  const cl = parseFloat(document.getElementById('r-cl')?.value) || null;
+  ['22','23','24','q-cur','q-prior'].forEach(p => {
+    const dc = g('debt_c', p); const dnc = g('debt_nc', p); const cash = g('cash', p); const ebitda = g('ebitda', p);
+    if (dc !== null && dnc !== null && cash !== null && ebitda) {
+      setDerived('nd_ebitda', p, (dc + dnc - cash) / ebitda);
+    } else { setDerived('nd_ebitda', p, null); }
+    if (ebitda && interest) {
+      setDerived('int_cov', p, ebitda / interest);
+    } else { setDerived('int_cov', p, null); }
+  });
+  if (ca && cl) {
+    ['22','23','24','q-cur','q-prior'].forEach(p => setDerived('curr_ratio', p, ca / cl));
+  }
+
+  // YoY / QoQ
+  METRIC_ROWS.forEach(row => {
+    const yoyEl = document.getElementById(`m-${row.id}-yoy`);
+    const qoqEl = document.getElementById(`m-${row.id}-qoq`);
+    if (row.derived) {
+      if (yoyEl) yoyEl.textContent = '-';
+      if (qoqEl) qoqEl.textContent = '-';
+      return;
+    }
+    const v23 = g(row.id, '23'), v24 = g(row.id, '24');
+    const vcur = g(row.id, 'q-cur'), vprior = g(row.id, 'q-prior');
+    if (yoyEl) yoyEl.textContent = calcPct(v23, v24);
+    if (qoqEl) qoqEl.textContent = calcPct(vprior, vcur);
+  });
+}
+
+function calcLiqYoY() {
+  const v23 = parseFloat(document.getElementById('liq-23')?.value);
+  const v24 = parseFloat(document.getElementById('liq-24')?.value);
+  const el = document.getElementById('liq-yoy');
+  if (el) el.textContent = calcPct(v23, v24);
+}
+
+function calcRatios() { calcMetrics(); }
+
+// ===== CREDIT LIMITS TABLES =====
+function buildCreditLimitsTables() {
+  // Sub A
+  const entitiesA = [
+    { label: 'LF', class: '' },
+    { label: 'Air8', class: 'group-row' },
+    { label: 'Total', class: 'total-row' }
+  ];
+  const tbodyA = document.getElementById('cl-a-body');
+  tbodyA.innerHTML = '';
+  entitiesA.forEach(e => {
+    const id = e.label.toLowerCase().replace(/\s/g,'');
+    const tr = document.createElement('tr');
+    tr.className = e.class;
+    tr.innerHTML = `
+      <td class="label">${e.label}</td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-pre" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-post" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-res" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-sec" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-prop" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-exist" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-ins" placeholder="-"></td>
+      <td class="num-cell"><input type="text" class="editable" id="cla-${id}-insco" placeholder="-" style="width:60px;"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-tenor" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-ar" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-peak" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-avg" placeholder="-"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-cd" placeholder="-"></td>
+      <td class="num-cell"><input type="text" class="editable" id="cla-${id}-pmt" placeholder="-" style="width:60px;"></td>
+      <td class="num-cell"><input type="number" class="editable" id="cla-${id}-dil" placeholder="-"></td>
+    `;
+    tbodyA.appendChild(tr);
+  });
+
+  // Sub B
+  const tbodyB = document.getElementById('cl-b-body');
+  tbodyB.innerHTML = '';
+  ['Past 12 Months', 'Forecast'].forEach(period => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="label">${period}</td>
+      <td><input type="text" class="editable" placeholder="e.g. AR Discounting" style="width:120px;"></td>
+      <td class="num-cell"><input type="number" class="editable" placeholder="0.0"></td>
+      <td><input type="text" class="editable" placeholder="basis pts" style="width:70px;"></td>
+      <td class="num-cell"><input type="number" class="editable" placeholder="0.0"></td>
+      <td class="num-cell"><input type="number" class="editable" placeholder="0.0"></td>
+      <td class="num-cell"><input type="number" class="editable" placeholder="0.0"></td>
+      <td class="num-cell"><input type="number" class="editable" placeholder="0.0"></td>
+    `;
+    tbodyB.appendChild(tr);
+  });
+
+  // Sub C
+  const tbodyC = document.getElementById('cl-c-body');
+  tbodyC.innerHTML = '';
+  const classRows = [
+    { label: 'Class 1 Funded', sub: ['AR Purchase / Discounting', 'Pre-shipment Facility'] },
+    { label: 'Class 2 Unfunded / Contingent', sub: ['Guarantee', 'LC Issuance'] }
+  ];
+  classRows.forEach(cls => {
+    const gtr = document.createElement('tr');
+    gtr.className = 'group-row';
+    gtr.innerHTML = `<td colspan="7" style="color:#2563eb;font-size:11px;letter-spacing:0.05em;padding-left:8px;">${cls.label}</td>`;
+    tbodyC.appendChild(gtr);
+    cls.sub.forEach(sub => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="label indent">${sub}</td>
+        <td><input type="text" class="editable" placeholder="e.g. AR Discounting"></td>
+        <td class="num-cell"><input type="number" class="editable" placeholder="0.0"></td>
+        <td class="num-cell"><input type="number" class="editable" placeholder="0.0"></td>
+        <td><input type="text" class="editable" placeholder="e.g. 90 days"></td>
+        <td><input type="text" class="editable" placeholder="Insurance / Clean"></td>
+        <td><input type="text" class="editable" placeholder="Remarks"></td>
+      `;
+      tbodyC.appendChild(tr);
+    });
+  });
+}
+
+// ===== RISKS TABLE =====
+const DEFAULT_RISKS = [
+  { level: 'Medium', desc: 'US tariff escalation could compress margins and reduce import volumes, affecting Air8 exposure.', mitigant: 'Air8 limit secured by insurance; monitor tariff developments quarterly.' },
+  { level: 'Low', desc: 'Membership renewal rates could soften in a consumer spending downturn.', mitigant: 'BJ\'s has maintained ~90%+ renewal rates historically; strong private label offering.' },
+  { level: 'Low', desc: 'Competition from Costco and Sam\'s Club could pressure market share.', mitigant: 'BJ\'s differentiated by geographic focus (Northeast US) and digital/app-based shopping.' }
+];
+
+function buildRisksTable(rows) {
+  const tbody = document.getElementById('risks-body');
+  tbody.innerHTML = '';
+  (rows || DEFAULT_RISKS).forEach((r, i) => addRiskRow(r));
+}
+
+function addRiskRow(data) {
+  const tbody = document.getElementById('risks-body');
+  const tr = document.createElement('tr');
+  const level = data?.level || 'Low';
+  const desc = data?.desc || '';
+  const mit = data?.mitigant || '';
+  tr.innerHTML = `
+    <td>
+      <select class="editable" onchange="updateRiskClass(this)" style="font-weight:600;width:90px;">
+        <option ${level==='Low'?'selected':''}>Low</option>
+        <option ${level==='Medium'?'selected':''}>Medium</option>
+        <option ${level==='High'?'selected':''}>High</option>
+      </select>
+    </td>
+    <td><div contenteditable="true" class="rich-area" style="min-height:32px;font-size:12px;">${desc}</div></td>
+    <td><div contenteditable="true" class="rich-area" style="min-height:32px;font-size:12px;">${mit}</div></td>
+    <td><button class="del-row-btn" onclick="this.closest('tr').remove()">×</button></td>
+  `;
+  tbody.appendChild(tr);
+  updateRiskClass(tr.querySelector('select'));
+}
+
+function updateRiskClass(sel) {
+  const td = sel.closest('td');
+  td.className = '';
+  if (sel.value === 'Low') td.className = 'risk-low';
+  if (sel.value === 'Medium') td.className = 'risk-medium';
+  if (sel.value === 'High') td.className = 'risk-high';
+}
+
+// ===== LOAD BUYER DATA =====
+function loadBuyer(key) {
+  const b = BUYERS[key];
+  if (!b) { alert('Buyer not found.'); return; }
+
+  // Header
+  document.getElementById('h-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('h-buyer-group').value = b.buyer_group || '';
+  document.getElementById('h-buyer-name').value = b.buyer_name || '';
+  document.getElementById('h-mktcap').value = (b.mktcap || '') + (b.sp_rating ? ' / ' + b.sp_rating : '');
+  document.getElementById('h-country').value = b.country || '';
+  document.getElementById('h-business').value = b.business || '';
+  document.getElementById('h-products').value = b.products_sourced || '';
+  document.getElementById('h-risk-current').value = b.risk_category_current || 'B';
+  document.getElementById('h-risk-current-score').value = b.risk_current_score || '';
+  document.getElementById('h-risk-proposed').value = b.risk_category_proposed || 'B';
+  document.getElementById('h-risk-proposed-score').value = b.risk_proposed_score || '';
+
+  // Section 2
+  document.getElementById('s2-group').value = b.buyer_group || '';
+  document.getElementById('s2-obligor').value = b.buyer_name || '';
+  document.getElementById('s2-country').value = b.country || '';
+  document.getElementById('s2-website').value = b.website || '';
+  document.getElementById('s2-ticker').value = b.ticker || '';
+  document.getElementById('s2-biz').value = b.business || '';
+  document.getElementById('s2-mktcap').value = b.mktcap || '';
+  document.getElementById('s2-sp').value = b.sp_rating || '';
+  document.getElementById('s2-moodys').value = b.moodys_rating || '';
+  document.getElementById('s2-fitch').value = b.fitch_rating || '';
+  document.getElementById('s2-air8-current').value = (b.risk_category_current || '') + '/' + (b.risk_current_score || '');
+  document.getElementById('s2-air8-proposed').value = (b.risk_category_proposed || '') + '/' + (b.risk_proposed_score || '');
+
+  // Section 1 quick-fill
+  document.getElementById('s1-req-product').value = 'AR Discounting';
+  document.getElementById('s1-req-usd').value = b.air8_limit?.total_usdm || '';
+  document.getElementById('s1-req-tenor').value = b.air8_limit?.tenor_days || '';
+  document.getElementById('s1-req-ar').value = b.air8_limit?.advance_ratio_pct || '';
+  document.getElementById('s1-riskcat-val').value = b.risk_category_proposed || 'B';
+  document.getElementById('s1-riskcat-fy').value = '24';
+
+  // Section 7
+  document.getElementById('s7-score').value = b.risk_current_score || '';
+
+  // Financials - Section 3 Highlights
+  if (b.financials) {
+    const f = b.financials;
+    const years = ['22','23','24'];
+    ['turnover','gp','ebitda','debt','equity','fcf'].forEach((row, i) => {
+      const srcKey = ['revenue','gp','ebitda','debt_noncurrent','equity','fcf'][i];
+      const src = f[srcKey];
+      if (src) {
+        years.forEach((yr, yi) => {
+          const el = document.getElementById(`h-${row}-${yr}`);
+          if (el && el.tagName === 'INPUT') el.value = (src[yi] / 1000).toFixed(1);
+        });
+      }
+    });
+
+    // Section 5 Metrics
+    const metricMap = {
+      'rev': 'revenue', 'gp': 'gp', 'ebitda': 'ebitda',
+      'np': 'net_profit', 'cash': 'cash', 'inv': 'inventory',
+      'debt_c': 'debt_current', 'debt_nc': 'debt_noncurrent',
+      'eq': 'equity', 'fcf': 'fcf'
+    };
+    Object.entries(metricMap).forEach(([metId, fKey]) => {
+      const vals = f[fKey];
+      if (!vals) return;
+      ['22','23','24'].forEach((yr, yi) => {
+        const el = document.getElementById(`m-${metId}-${yr}`);
+        if (el && el.tagName === 'INPUT') el.value = (vals[yi] / 1000).toFixed(1);
+      });
+    });
+
+    // Credit limits
+    const lim = b.air8_limit;
+    if (lim) {
+      document.getElementById('cla-air8-res').value = lim.clean_residual || '';
+      document.getElementById('cla-air8-sec').value = lim.secured_post_shipment || '';
+      document.getElementById('cla-air8-prop').value = lim.total_usdm || '';
+      document.getElementById('cla-air8-ins').value = lim.insurance_limit_usdm || '';
+      document.getElementById('cla-air8-insco').value = lim.insurance_company || '';
+      document.getElementById('cla-air8-tenor').value = lim.tenor_days || '';
+      document.getElementById('cla-air8-ar').value = lim.advance_ratio_pct || '';
+      document.getElementById('cla-air8-peak').value = lim.peak_wc || '';
+      document.getElementById('cla-air8-avg').value = lim.avg_wc || '';
+      document.getElementById('cla-air8-cd').value = lim.credit_days || '';
+      document.getElementById('cla-air8-pmt').value = lim.payment_delay || '';
+      document.getElementById('cla-air8-dil').value = lim.dilution_pct || '';
+      document.getElementById('cla-total-prop').value = lim.total_usdm || '';
+
+      // Liquidity
+      document.getElementById('liq-24').value = (942/1000).toFixed(1); // ABL available
+    }
+  }
+
+  calcHighlightsYoY();
+  calcMetrics();
+  calcLiqYoY();
+}
+
+function searchBuyer(val) {
+  const v = val.toLowerCase();
+  if (v.includes('bj') || v.includes('wholesale')) loadBuyer('bjs');
+}
+
+function clearForm() {
+  if (!confirm('Clear all form data?')) return;
+  document.querySelectorAll('input.editable, select.editable').forEach(el => { el.value = ''; });
+  document.querySelectorAll('[contenteditable="true"]').forEach(el => { el.textContent = ''; });
+  calcMetrics(); calcHighlightsYoY(); calcLiqYoY();
+}
+
+// ===== LOCAL STORAGE =====
+function saveDraft() {
+  const state = {};
+  document.querySelectorAll('[id]').forEach(el => {
+    if (el.tagName === 'INPUT' || el.tagName === 'SELECT') state[el.id] = el.value;
+    else if (el.contentEditable === 'true') state[el.id] = el.innerHTML;
+  });
+  localStorage.setItem('air8-cm-draft', JSON.stringify(state));
+  alert('Draft saved to browser storage!');
+}
+
+function loadSaved() {
+  const raw = localStorage.getItem('air8-cm-draft');
+  if (!raw) { alert('No saved draft found.'); return; }
+  const state = JSON.parse(raw);
+  Object.entries(state).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === 'INPUT' || el.tagName === 'SELECT') el.value = val;
+    else if (el.contentEditable === 'true') el.innerHTML = val;
+  });
+  calcMetrics(); calcHighlightsYoY(); calcLiqYoY();
+  alert('Draft loaded!');
+}
+
+// ===== INIT =====
+const CM_API = 'https://air8-cm-api.erik-ai-bot-001.workers.dev';
+
+async function generateCM() {
+  const val = document.getElementById('buyer-search').value.trim();
+  if (!val) { alert('Please enter a buyer name.'); return; }
+  const product = document.getElementById('product-select').value;
+  const oaDays = parseInt(document.getElementById('oa-days').value) || 90;
+  const btn = document.getElementById('gen-btn');
+  const msg = document.getElementById('generate-msg');
+
+  btn.textContent = '⏳ Fetching...';
+  btn.disabled = true;
+  if (msg) msg.style.display = 'none';
+
+  try {
+    // Step 1: Look up Air8 internal DB (limit, insurance, rating only)
+    const res = await fetch(CM_API + '/generate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({buyer: val, product: product, oa_days: oaDays})
+    });
+    const data = await res.json();
+
+    // Step 2: Pre-fill buyer name + any Air8 DB fields
+    clearForm();
+    const nameEl = document.getElementById('h-buyer-group');
+    const nameEl2 = document.getElementById('h-buyer-name');
+    if (nameEl) nameEl.value = data.buyer_name || val;
+    if (nameEl2) nameEl2.value = data.buyer_name || val;
+    const dateEl = document.getElementById('h-date');
+    if (dateEl) dateEl.value = new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+
+    if (data.db_found && data.air8_db) {
+      fillAir8Fields(data.air8_db, product, oaDays);
+    }
+
+    // Step 3: Show message — financial data + analysis requires skill run
+    const skillMsg = data.skill_trigger || ('credit memo for ' + val + ', OA ' + oaDays + ' days, product: ' + product);
+    const dbNote = data.db_found
+      ? '✅ Air8 DB fields pre-filled (rating, insurance, tenor). '
+      : '❌ Not in Air8 DB — all fields need generation. ';
+
+    if (msg) {
+      msg.innerHTML = dbNote +
+        '<b>Financial data + analysis:</b> message <b>Yeti on Telegram</b>: '
+        + '<em style="user-select:all;cursor:pointer">"' + skillMsg + '"</em>';
+      msg.style.display = 'block';
+    }
+
+  } catch(e) {
+    clearForm();
+    const nameEl = document.getElementById('h-buyer-group');
+    if (nameEl) nameEl.value = val;
+    if (msg) {
+      msg.innerHTML = '⚠️ Could not reach API. Send to Yeti: <em>"credit memo for ' + val + ', OA ' + oaDays + ' days"</em>';
+      msg.style.display = 'block';
+    }
+  } finally {
+    btn.textContent = '⚡ Generate';
+    btn.disabled = false;
+  }
+}
+
+function fillAir8Fields(db, product, oaDays) {
+  function set(id, val) {
+    if (!val && val !== 0) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === 'INPUT' || el.tagName === 'SELECT') el.value = val;
+    else if (el.contentEditable === 'true') el.textContent = val;
+  }
+  // Risk category
+  set('h-risk-current', db.air8_rating || '');
+  set('h-risk-proposed', db.air8_rating || '');
+  // External rating
+  if (db.sp_rating) set('s2-sp', db.sp_rating);
+  // Air8 credit limits section
+  set('air8-insurance-co', db.air8_insurance || '');
+  set('air8-tenor', db.air8_tenor_days ? 'Up to ' + db.air8_tenor_days + ' days' : '');
+  set('air8-advance-ratio', db.air8_advance_ratio_pct ? 'Up to ' + db.air8_advance_ratio_pct + '%' : '');
+  set('air8-indemnity', db.air8_indemnity_ratio ? db.air8_indemnity_ratio + '%' : '');
+  if (db.air8_limit_total_usdm) set('air8-total-proposed', db.air8_limit_total_usdm);
+  if (db.air8_insurance_limit_usdm) set('air8-insurance-limit', db.air8_insurance_limit_usdm);
+  if (db.air8_credit_days) set('air8-credit-days', db.air8_credit_days);
+  if (db.air8_oa_terms) set('air8-oa-terms', db.air8_oa_terms);
+  if (db.air8_dilution_pct !== undefined) set('air8-dilution', db.air8_dilution_pct);
+}
+
+function fillFromAPI(b, product, oaDays) {
+  clearForm();
+  // Helper
+  function set(id, val) { const el = document.getElementById(id); if (el && val !== undefined && val !== null) { if (el.tagName === 'INPUT' || el.tagName === 'SELECT') el.value = val; else if (el.contentEditable === 'true') el.textContent = val; } }
+  function setHTML(id, val) { const el = document.getElementById(id); if (el && val) el.innerHTML = val; }
+
+  // Header
+  set('h-date', new Date().toLocaleDateString('en-GB', {month:'long', year:'numeric'}));
+  set('h-buyer-group', b.buyer_group || '');
+  set('h-buyer-name', b.buyer_name || '');
+  set('h-rating', (b.mktcap || '') + (b.sp_rating ? ' / ' + b.sp_rating + ' (S&P)' : ''));
+  set('h-country', b.country || '');
+  set('h-risk-current', b.risk_category || '');
+  set('h-risk-proposed', b.risk_category || '');
+  set('h-products', b.products_sourced || '');
+  set('h-business', b.business || '');
+
+  // Section 2 - Buyer Info
+  set('s2-group', b.buyer_group || '');
+  set('s2-obligor', b.buyer_name || '');
+  set('s2-country', b.country || '');
+  set('s2-website', b.website || '');
+  set('s2-mktcap', b.mktcap || '');
+  set('s2-sp', b.sp_rating || 'Not rated');
+  set('s2-moodys', b.moodys_rating || 'Not rated');
+  set('s2-fitch', b.fitch_rating || 'Not rated');
+  set('s2-air8-current', b.risk_category || '');
+  set('s2-air8-proposed', b.risk_category || '');
+  set('s2-business', b.business || '');
+
+  // Section 1 - requests
+  set('s1-req-product', product === 'ARP' ? 'AR Discounting (ARP)' : product === 'MiniARP' ? 'Mini ARP' : 'Pre-shipment Loan');
+  set('s1-oa-days', oaDays);
+  set('s1-risk-cat', b.risk_category || '');
+  set('s1-exec-bg', b.buyer_name + ', founded ' + (b.founded || '') + ', headquartered in ' + (b.hq || b.country || '') + '. ' + (b.business || ''));
+
+  // Credit limits - Air8 section
+  if (b.air8_insurance) {
+    set('air8-insurance-co', b.air8_insurance);
+    set('air8-indemnity', b.air8_indemnity_ratio ? b.air8_indemnity_ratio + '%' : '');
+    set('air8-tenor', b.air8_tenor_days ? 'Up to ' + b.air8_tenor_days + ' days' : '');
+    if (b.air8_limit_total) set('air8-total-proposed', b.air8_limit_total);
+    if (b.air8_advance_ratio) set('air8-advance-ratio', 'Up to ' + b.air8_advance_ratio + '%');
+  }
+
+  // Financial highlights table
+  if (b.revenue && b.fy_labels) {
+    const metrics = ['revenue','gross_profit','ebitda','net_profit','cash','inventory','debt_current','debt_noncurrent','equity','fcf'];
+    const ids = ['h-turnover','h-gp','h-ebitda','h-debt','h-equity','h-fcf'];
+    // Highlights table: revenue, gp%, ebitda, debt, equity, fcf
+    const hData = [b.revenue, null, b.ebitda, [b.debt_current?.[0]+b.debt_noncurrent?.[0], b.debt_current?.[1]+b.debt_noncurrent?.[1], b.debt_current?.[2]+b.debt_noncurrent?.[2]], b.equity, b.fcf];
+    hData.forEach((arr, ri) => {
+      if (!arr) return;
+      const id = ids[ri];
+      for (let ci = 0; ci < 3; ci++) {
+        const cellId = id + '-fy' + (ci+1);
+        const el = document.getElementById(cellId);
+        if (el && arr[ci] !== undefined) el.value = arr[ci];
+      }
+    });
+    // FY label headers
+    for (let i = 0; i < 3; i++) {
+      const lbl = document.getElementById('fy-label-' + (i+1));
+      if (lbl) lbl.textContent = b.fy_labels[i] || '';
+    }
+    // Metrics table
+    const mMap = {revenue:b.revenue, gross_profit:b.gross_profit, ebitda:b.ebitda, net_profit:b.net_profit, cash:b.cash, inventory:b.inventory, debt_current:b.debt_current, debt_noncurrent:b.debt_noncurrent, equity:b.equity, fcf:b.fcf, interest_exp:b.interest_exp, current_assets:b.current_assets, current_liab:b.current_liab};
+    Object.keys(mMap).forEach(key => {
+      const arr = mMap[key]; if (!arr) return;
+      for (let ci = 0; ci < 3; ci++) {
+        const el = document.getElementById('m-' + key + '-' + (ci+1));
+        if (el && arr[ci] !== undefined) el.value = arr[ci];
+      }
+    });
+    for (let i = 0; i < 3; i++) {
+      const lbl = document.getElementById('m-fy-label-' + (i+1));
+      if (lbl) lbl.textContent = b.fy_labels[i] || '';
+    }
+    calcMetrics(); calcHighlightsYoY(); calcLiqYoY();
+  }
+
+  // Outlook / Section 9
+  if (b.outlook) {
+    const el = document.getElementById('s9-outlook');
+    if (el) el.textContent = b.outlook;
+  }
+
+  // Recommendation
+  if (b.rec_status) set('rec-status', b.rec_status);
+
+  // Product-specific adjustments
+  const productNote = document.getElementById('product-type-display');
+  if (productNote) productNote.textContent = product;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  buildHighlightsTable();
+  buildMetricsTable();
+  buildCreditLimitsTables();
+  buildRisksTable();
+  // Start clean - no auto-load
+});
+</script>
+</body>
+</html>
