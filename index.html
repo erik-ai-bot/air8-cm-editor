@@ -1509,9 +1509,21 @@ function loadSaved() {
 }
 
 // ===== INIT =====
-const CM_API = 'https://air8-cm-api.erik-ai-bot-001.workers.dev';
+// Air8 DB — embedded directly, no external API call needed
+const AIR8_DB = {
+  walmart: { search:['walmart','wmt'], buyer_name:'Walmart Inc.', sp_rating:'AA/Stable', air8_rating:'A', air8_insurance:'ALLIA (Allianz)', air8_indemnity_ratio:90, air8_tenor_days:90 },
+  kontoor: { search:['kontoor','ktb','wrangler'], buyer_name:'Kontoor Brands, Inc.', sp_rating:'BB/Stable', air8_rating:'B', air8_insurance:'ECIC (policy 810023/40) + ALLIA (Allianz)', air8_indemnity_ratio:90, air8_tenor_days:90 },
+  bjs: { search:["bj's",'bj','bjs','wholesale club'], buyer_name:"BJ's Wholesale Club Inc.", sp_rating:'BB+/Stable', air8_rating:'B', air8_insurance:'ECIC', air8_indemnity_ratio:90, air8_tenor_days:90, air8_limit_total_usdm:3.1, air8_advance_ratio_pct:100, air8_insurance_limit_usdm:3.1, air8_credit_days:60 }
+};
+function lookupAir8DB(name) {
+  const v = name.toLowerCase().trim();
+  for (const k of Object.keys(AIR8_DB)) {
+    if (AIR8_DB[k].search.some(s => v.includes(s) || s.includes(v))) return AIR8_DB[k];
+  }
+  return null;
+}
 
-async function generateCM() {
+function generateCM() {
   const val = document.getElementById('buyer-search').value.trim();
   if (!val) { alert('Please enter a buyer name.'); return; }
   const product = document.getElementById('product-select').value;
@@ -1519,59 +1531,33 @@ async function generateCM() {
   const btn = document.getElementById('gen-btn');
   const msg = document.getElementById('generate-msg');
 
-  btn.textContent = '⏳ Fetching...';
-  btn.disabled = true;
-  if (msg) msg.style.display = 'none';
+  clearForm();
+  // Set buyer name + date
+  const setEl = (id,v) => { const e=document.getElementById(id); if(e&&v)e.value=v; };
+  setEl('h-date', new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}));
 
-  try {
-    // Step 1: Look up Air8 internal DB (limit, insurance, rating only)
-    const res = await fetch(CM_API + '/generate', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({buyer: val, product: product, oa_days: oaDays})
-    });
-    const data = await res.json();
+  // Look up Air8 DB locally — no network needed
+  const db = lookupAir8DB(val);
+  const buyerName = db ? db.buyer_name : val;
+  setEl('h-buyer-group', buyerName);
+  setEl('h-buyer-name', buyerName);
+  if (db) fillAir8Fields(db, product, oaDays);
 
-    // Step 2: Pre-fill buyer name + any Air8 DB fields
-    clearForm();
-    const nameEl = document.getElementById('h-buyer-group');
-    const nameEl2 = document.getElementById('h-buyer-name');
-    if (nameEl) nameEl.value = data.buyer_name || val;
-    if (nameEl2) nameEl2.value = data.buyer_name || val;
-    const dateEl = document.getElementById('h-date');
-    if (dateEl) dateEl.value = new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-
-    if (data.db_found && data.air8_db) {
-      fillAir8Fields(data.air8_db, product, oaDays);
-    }
-
-    // Step 3: Show message — financial data + analysis requires skill run
-    const skillMsg = data.skill_trigger || ('credit memo for ' + val + ', OA ' + oaDays + ' days, product: ' + product);
-    const dbNote = data.db_found
-      ? '✅ Air8 DB fields pre-filled (rating, insurance, tenor). '
-      : '❌ Not in Air8 DB — all fields need generation. ';
-
-    if (msg) {
-      msg.innerHTML = dbNote +
-        '<b>Financial data + analysis:</b> message <b>Yeti on Telegram</b>: '
-        + '<em style="user-select:all;cursor:pointer">"' + skillMsg + '"</em>';
-      msg.style.display = 'block';
-    }
-
-  } catch(e) {
-    clearForm();
-    const nameEl = document.getElementById('h-buyer-group');
-    if (nameEl) nameEl.value = val;
-    if (msg) {
-      msg.innerHTML = '⚠️ Could not reach API. Send to Yeti: <em>"credit memo for ' + val + ', OA ' + oaDays + ' days"</em>';
-      msg.style.display = 'block';
-    }
-  } finally {
-    btn.textContent = '⚡ Generate';
-    btn.disabled = false;
+  // Show instruction for financial data
+  const skillMsg = 'credit memo for ' + val + ', OA ' + oaDays + ' days, product: ' + product;
+  const dbNote = db
+    ? '\u2705 Air8 fields pre-filled (rating: <b>' + db.air8_rating + '</b>, insurance: <b>' + db.air8_insurance + '</b>). '
+    : '\u274c Not in Air8 DB. ';
+  if (msg) {
+    msg.innerHTML = dbNote + '<b>Financial data + analysis:</b> message <b>Yeti on Telegram</b>: ' +
+      '<span style="background:#f1f5f9;border-radius:4px;padding:2px 7px;font-style:italic;cursor:pointer" ' +
+      'title="Click to copy" onclick="try{navigator.clipboard.writeText(this.textContent.replace(/[\u201c\u201d]/g,\'\'))}catch(e){}">' +
+      '\u201c' + skillMsg + '\u201d</span> <small style=\'color:#64748b\'>(click to copy)</small>';
+    msg.style.display = 'block';
   }
+  btn.textContent = '\u26a1 Generate';
+  btn.disabled = false;
 }
-
 function fillAir8Fields(db, product, oaDays) {
   function set(id, val) {
     if (!val && val !== 0) return;
