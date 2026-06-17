@@ -1667,7 +1667,9 @@ async function generateCM() {
     const localDb = lookupAir8DB(val);
     if (localDb && localDb.revenue) {
       // Known buyer with full data — fill instantly
-      clearForm();
+      // Silent reset (no confirm dialog)
+      document.querySelectorAll('input.editable, select.editable').forEach(el => el.value = '');
+      document.querySelectorAll('[contenteditable="true"]').forEach(el => el.textContent = '');
       fillAir8Fields(localDb, product, oaDays);
       if (msg) { msg.innerHTML = '\u2705 Loaded from Air8 database.'; msg.style.display = 'block'; setTimeout(()=>msg.style.display='none', 3000); }
       btn.textContent = '\u26a1 Generate'; btn.disabled = false;
@@ -1684,7 +1686,8 @@ async function generateCM() {
     if (data.error) throw new Error(data.error);
 
     const buyer = data.buyer;
-    clearForm();
+    document.querySelectorAll('input.editable, select.editable').forEach(el => el.value = '');
+    document.querySelectorAll('[contenteditable="true"]').forEach(el => el.textContent = '');
     fillAir8Fields(buyer, product, oaDays);
 
     const dbNote = data.air8_db_found
@@ -1775,6 +1778,7 @@ function fillAir8Fields(db, product, oaDays) {
   }
 
   // ── SECTION 5 — Key Financial Metrics ──
+  // Fill Key Financial Metrics table
   const metMap = {
     'rev':db.revenue,'gp':db.gross_profit,'ebitda':db.ebitda,
     'np':db.net_profit,'cash':db.cash,'inv':db.inventory,
@@ -1782,12 +1786,36 @@ function fillAir8Fields(db, product, oaDays) {
     'eq':db.equity,'fcf':db.fcf
   };
   Object.entries(metMap).forEach(([mid,arr])=>{
-    if(!arr)return;
+    if(!arr||!arr.length)return;
     ['22','23','24'].forEach((yr,i)=>{
-      const el=document.getElementById(`m-${mid}-${yr}`);
-      if(el&&el.tagName==='INPUT')el.value=b(arr[i]);
+      // Try both possible ID formats
+      const el = document.getElementById('m-'+mid+'-'+yr) ||
+                 document.getElementById('m-'+mid+yr);
+      if(el && (el.tagName==='INPUT'||el.tagName==='SPAN')) {
+        if(el.tagName==='INPUT') el.value = b(arr[i]);
+        else el.textContent = b(arr[i]);
+      }
     });
   });
+  // Fill Highlights table (÷1000)
+  const hlMap = {
+    'h-turnover':db.revenue,'h-ebitda':db.ebitda,
+    'h-equity':db.equity,'h-fcf':db.fcf
+  };
+  Object.entries(hlMap).forEach(([hid,arr])=>{
+    if(!arr||!arr.length)return;
+    ['22','23','24'].forEach((yr,i)=>{
+      const el = document.getElementById(hid+'-'+yr);
+      if(el && el.tagName==='INPUT') el.value = b(arr[i]);
+    });
+  });
+  // Debt total for highlights
+  if(db.debt_current&&db.debt_noncurrent){
+    ['22','23','24'].forEach((yr,i)=>{
+      const el = document.getElementById('h-debt-'+yr);
+      if(el&&el.tagName==='INPUT') el.value = b((db.debt_current[i]||0)+(db.debt_noncurrent[i]||0));
+    });
+  }
   // Quarterly revenue
   if(db.q_revenue){
     const qc=document.getElementById('m-rev-q-cur');
