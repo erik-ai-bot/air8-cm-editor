@@ -1710,149 +1710,166 @@ async function generateCM() {
   }
 }
 function fillAir8Fields(db, product, oaDays) {
-  function set(id, val) {
+  // Helper: set input/select value
+  function sv(id, val) {
     if (val === undefined || val === null || val === '') return;
     const el = document.getElementById(id);
     if (!el) return;
     if (el.tagName === 'INPUT' || el.tagName === 'SELECT') el.value = val;
-    else if (el.contentEditable === 'true') el.textContent = val;
+    else if (el.contentEditable === 'true') el.textContent = String(val);
   }
-  function setHTML(id, val) {
-    if (!val) return;
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = val;
-  }
+  // Helper: divide by 1000 for display (millions → billions)
+  function b(v) { return v != null ? (v/1000).toFixed(1) : ''; }
 
   // ── HEADER ──
-  set('h-buyer-group', db.buyer_group || db.buyer_name || '');
-  set('h-buyer-name', db.buyer_name || '');
-  set('h-rating', (db.mktcap||'') + (db.sp_rating ? ' / ' + db.sp_rating + ' (S&P)' : ''));
-  set('h-country', db.country || '');
-  set('h-risk-current', db.air8_rating || '');
-  set('h-risk-proposed', db.air8_rating || '');
-  set('h-business', db.business || '');
-  set('h-products', db.products_sourced || '');
-  set('h-date', new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}));
+  sv('h-buyer-group', db.buyer_group || db.buyer_name);
+  sv('h-buyer-name', db.buyer_name);
+  sv('h-country', db.country);
+  sv('h-business', db.business);
+  sv('h-products', db.products_sourced);
+  sv('h-mktcap', (db.mktcap||'') + (db.sp_rating ? ' / ' + db.sp_rating : ''));
+  sv('h-date', new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}));
+  const rcat = db.air8_rating || '';
+  sv('h-risk-current', rcat);
+  sv('h-risk-proposed', rcat);
 
-  // ── SECTION 1 — Executive Summary ──
-  if (db.exec_summary) set('s1-exec-bg', db.exec_summary);
-  if (db.air8_rating) set('s1-risk-cat', db.air8_rating);
-  set('s1-oa-days', oaDays);
-  set('s1-req-product', product === 'ARP' ? 'AR Discounting (ARP)' : product === 'MiniARP' ? 'Mini ARP' : 'Pre-shipment Loan');
+  // ── SECTION 1 — Executive Summary & Requests ──
+  sv('s1-summary', db.exec_summary || '');
+  sv('s1-req-product', product === 'ARP' ? 'AR Discounting' : product === 'MiniARP' ? 'Mini ARP' : 'Pre-shipment Loan');
+  sv('s1-req-tenor', db.air8_tenor_days || oaDays);
+  if (db.air8_limit_total_usdm) sv('s1-req-usd', db.air8_limit_total_usdm);
+  if (db.air8_advance_ratio_pct) sv('s1-req-ar', db.air8_advance_ratio_pct);
+  sv('s1-riskcat-val', rcat);
+  sv('s1-riskcat-fy', (db.fy_labels?.[2]||'').replace(/[^0-9]/g,'').slice(-2));
+  sv('s1-exceptions', 'None.');
 
   // ── SECTION 2 — Buyer Information ──
-  set('s2-group', db.buyer_group || db.buyer_name || '');
-  set('s2-obligor', db.buyer_name || '');
-  set('s2-country', db.country || '');
-  set('s2-founded', db.founded || '');
-  set('s2-hq', db.hq || '');
-  set('s2-website', db.website || '');
-  set('s2-fy-end', db.fy_end || '');
-  set('s2-mktcap', db.mktcap || '');
-  set('s2-sp', db.sp_rating || '');
-  set('s2-moodys', db.moodys || '');
-  set('s2-fitch', db.fitch || '');
-  set('s2-air8-current', db.air8_rating || '');
-  set('s2-air8-proposed', db.air8_rating || '');
-  set('s2-business', db.business || '');
-  set('s2-key-mgmt', db.key_mgmt || '');
+  sv('s2-group', db.buyer_group || db.buyer_name);
+  sv('s2-obligor', db.buyer_name);
+  sv('s2-country', db.country);
+  sv('s2-website', db.website);
+  sv('s2-ticker', db.ticker);
+  sv('s2-biz', db.business);
+  sv('s2-mktcap', db.mktcap);
+  sv('s2-sp', db.sp_rating);
+  sv('s2-moodys', db.moodys || db.moodys_rating || '');
+  sv('s2-fitch', db.fitch || db.fitch_rating || '');
+  sv('s2-air8-current', rcat + (db.air8_score ? '/' + db.air8_score : ''));
+  sv('s2-air8-proposed', rcat + (db.air8_score ? '/' + db.air8_score : ''));
+  // Key customers contenteditable
+  const custEl = document.getElementById('s2-customers');
+  if (custEl && db.products_sourced) custEl.textContent = db.products_sourced;
 
-  // ── SECTION 3 — Financial Highlights table ──
-  if (db.fy_labels) {
-    for (let i = 0; i < 3; i++) {
-      const lbl1 = document.getElementById('fy-label-' + (i+1));
-      if (lbl1) lbl1.textContent = db.fy_labels[i] || '';
-      const lbl2 = document.getElementById('m-fy-label-' + (i+1));
-      if (lbl2) lbl2.textContent = db.fy_labels[i] || '';
-    }
-  }
-  const hmap = {revenue:'h-turnover', ebitda:'h-ebitda', equity:'h-equity', fcf:'h-fcf'};
-  Object.entries(hmap).forEach(([k,id]) => {
-    if (!db[k]) return;
-    for (let i=0;i<3;i++) {
-      const el = document.getElementById(id+'-fy'+(i+1));
-      if (el && db[k][i] != null) el.value = db[k][i];
-    }
-  });
-  // debt total in highlights
-  if (db.debt_current && db.debt_noncurrent) {
-    for (let i=0;i<3;i++) {
-      const el = document.getElementById('h-debt-fy'+(i+1));
-      if (el) el.value = (db.debt_current[i]||0) + (db.debt_noncurrent[i]||0);
+  // ── SECTION 3 — Financial Highlights ──
+  if (db.revenue) {
+    const yrs = ['22','23','24'];
+    // Highlights: values in billions (÷1000)
+    [['h-turnover',db.revenue],['h-ebitda',db.ebitda],['h-equity',db.equity],['h-fcf',db.fcf]].forEach(([id,arr])=>{
+      if(!arr)return;
+      yrs.forEach((yr,i)=>{const el=document.getElementById(`${id}-${yr}`);if(el&&el.tagName==='INPUT')el.value=b(arr[i]);});
+    });
+    // Debt = current + non-current
+    if(db.debt_current&&db.debt_noncurrent){
+      yrs.forEach((yr,i)=>{const el=document.getElementById(`h-debt-${yr}`);if(el&&el.tagName==='INPUT')el.value=b((db.debt_current[i]||0)+(db.debt_noncurrent[i]||0));});
     }
   }
 
   // ── SECTION 5 — Key Financial Metrics ──
-  const mmap = {
-    revenue:'revenue', gross_profit:'gross_profit', ebitda:'ebitda', net_profit:'net_profit',
-    cash:'cash', inventory:'inventory', debt_current:'debt_current', debt_noncurrent:'debt_noncurrent',
-    equity:'equity', fcf:'fcf', interest_exp:'interest_exp', current_assets:'current_assets', current_liab:'current_liab'
+  const metMap = {
+    'rev':db.revenue,'gp':db.gross_profit,'ebitda':db.ebitda,
+    'np':db.net_profit,'cash':db.cash,'inv':db.inventory,
+    'debt_c':db.debt_current,'debt_nc':db.debt_noncurrent,
+    'eq':db.equity,'fcf':db.fcf
   };
-  Object.entries(mmap).forEach(([field, key]) => {
-    if (!db[key]) return;
-    for (let i=0;i<3;i++) {
-      const el = document.getElementById('m-'+field+'-'+(i+1));
-      if (el && db[key][i] != null) el.value = db[key][i];
-    }
-  });
-  // Quarterly data
-  if (db.q_revenue) {
-    const eq1 = document.getElementById('m-revenue-q1');
-    const eq2 = document.getElementById('m-revenue-q2');
-    if (eq1) eq1.value = db.q_revenue[0] || '';
-    if (eq2) eq2.value = db.q_revenue[1] || '';
-    const qlbl1 = document.getElementById('q-label-1');
-    const qlbl2 = document.getElementById('q-label-2');
-    if (qlbl1 && db.q_label) qlbl1.textContent = db.q_label;
-    if (qlbl2 && db.q_prev_label) qlbl2.textContent = db.q_prev_label;
-  }
-  // Trigger calculations
-  if (typeof calcMetrics === 'function') calcMetrics();
-  if (typeof calcHighlightsYoY === 'function') calcHighlightsYoY();
-  if (typeof calcLiqYoY === 'function') calcLiqYoY();
-
-  // ── Section 4 — Analysis text ──
-  set('s4-profitability', db.analysis_profitability || '');
-  set('s4-liquidity', db.analysis_liquidity || '');
-  set('s4-cashflow', db.analysis_cashflow || '');
-
-  // ── Section 5 — Liquidity ──
-  set('s5-liquidity', db.liquidity_note || '');
-
-  // ── Section 9 — Outlook ──
-  set('s9-outlook', db.outlook || '');
-
-  // ── Section 7 — Obligor Rating ──
-  set('s7-rating', db.air8_rating || '');
-  set('s7-rationale', db.obligor_rationale || '');
-
-  // ── Section 8 — Recommendation ──
-  set('rec-status', db.rec_status || '');
-  set('s8-rec-1', db.rec_1 || '');
-  set('s8-rec-2', db.rec_2 || '');
-  set('s8-rec-3', db.rec_3 || '');
-  set('s8-rec-4', db.rec_4 || '');
-
-  // ── Section 10 — Key Risks (populate first 3 rows) ──
-  if (db.risks && db.risks.length) {
-    db.risks.forEach((r, i) => {
-      set('risk-level-'+(i+1), r.level || '');
-      set('risk-desc-'+(i+1), r.risk || '');
-      set('risk-mit-'+(i+1), r.mitigant || '');
+  Object.entries(metMap).forEach(([mid,arr])=>{
+    if(!arr)return;
+    ['22','23','24'].forEach((yr,i)=>{
+      const el=document.getElementById(`m-${mid}-${yr}`);
+      if(el&&el.tagName==='INPUT')el.value=b(arr[i]);
     });
+  });
+  // Quarterly revenue
+  if(db.q_revenue){
+    const qc=document.getElementById('m-rev-q-cur');
+    const qp=document.getElementById('m-rev-q-prior');
+    if(qc)qc.value=b(db.q_revenue[0]);
+    if(qp)qp.value=b(db.q_revenue[1]);
+  }
+  // Interest, CA, CL for ratio calculations
+  if(db.interest_exp){const el=document.getElementById('r-interest');if(el)el.value=b(db.interest_exp[2]);}
+  if(db.current_assets){const el=document.getElementById('r-ca');if(el)el.value=b(db.current_assets[2]);}
+  if(db.current_liab){const el=document.getElementById('r-cl');if(el)el.value=b(db.current_liab[2]);}
+
+  // Metrics table analysis text — put in Key Highlights divs of relevant rows
+  const metHighlights = {
+    'rev': db.analysis_profitability,
+    'cash': db.analysis_liquidity,
+    'fcf': db.analysis_cashflow
+  };
+  // Find highlight cells by matching row position in metrics table
+  const mrows = document.querySelectorAll('#metrics-body tr:not(.group-row)');
+  const rowOrder = ['rev','gp','gp_pct','ebitda','ebitda_m','np','np_pct','cash','inv','debt_c','debt_nc','eq','fcf','ccc','nd_ebitda','int_cov','curr_ratio'];
+  mrows.forEach(tr => {
+    const firstInput = tr.querySelector('input');
+    if (!firstInput) return;
+    const rowId = firstInput.id?.replace(/^m-/,'').replace(/-\d\d$/,'');
+    if (!rowId) return;
+    const text = metHighlights[rowId];
+    if (!text) return;
+    const highlightDiv = tr.querySelector('.highlight-cell div[contenteditable]');
+    if (highlightDiv) highlightDiv.textContent = text;
+  });
+
+  // ── SECTION 4 — Credit Limits ──
+  sv('cla-air8-insco', db.air8_insurance || '');
+  sv('cla-air8-tenor', db.air8_tenor_days || oaDays);
+  sv('cla-air8-ar', db.air8_advance_ratio_pct || '');
+  sv('cla-air8-ins', db.air8_insurance_limit_usdm || '');
+  sv('cla-air8-prop', db.air8_limit_total_usdm || '');
+  sv('cla-air8-exist', db.air8_limit_total_usdm || '');
+  sv('cla-air8-peak', db.air8_peak_wc || '');
+  sv('cla-air8-avg', db.air8_avg_wc || '');
+  sv('cla-air8-cd', db.air8_credit_days || oaDays);
+  sv('cla-air8-pmt', db.air8_payment_delay || 'Prompt');
+  sv('cla-air8-dil', db.air8_dilution_pct != null ? db.air8_dilution_pct : '0');
+  const totEl = document.getElementById('cla-total-prop');
+  if (totEl) totEl.value = db.air8_limit_total_usdm || '';
+
+  // ── SECTION 6 — Liquidity ──
+  if (db.cash) {
+    sv('liq-22', b(db.cash[0]));
+    sv('liq-23', b(db.cash[1]));
+    sv('liq-24', b(db.cash[2]));
+  }
+  const liqHighEl = document.querySelector('#tbl-metrics')?.closest('.section')?.nextElementSibling?.querySelector('.highlight-cell div[contenteditable]');
+  if (liqHighEl && db.liquidity_note) liqHighEl.textContent = db.liquidity_note;
+
+  // ── SECTION 7 — Obligor Rating ──
+  sv('s7-score', db.air8_score || '');
+  sv('s7-rationale', db.obligor_rationale || '');
+
+  // ── SECTION 8 — Recommendation ──
+  sv('s8-status', db.rec_status || 'Maintain');
+  if (typeof updateStatusBadge === 'function') updateStatusBadge();
+  // Fill the 4 anonymous rich-area divs inside section 8
+  const s8divs = document.querySelectorAll('.section:has(#s8-status) .rich-area[contenteditable]');
+  const recTexts = [db.rec_1, db.rec_2, db.rec_3, db.rec_4].filter(Boolean);
+  s8divs.forEach((div,i) => { if(recTexts[i]) div.textContent = recTexts[i]; });
+
+  // ── SECTION 9 — Key Risks & Mitigants ──
+  if (db.risks && db.risks.length) {
+    const riskRows = db.risks.map(r => ({
+      level: r.level || 'Low',
+      desc: r.risk || r.desc || '',
+      mitigant: r.mitigant || ''
+    }));
+    if (typeof buildRisksTable === 'function') buildRisksTable(riskRows);
   }
 
-  // ── Air8 Credit Limits ──
-  set('air8-insurance-co', db.air8_insurance || '');
-  set('air8-tenor', db.air8_tenor_days ? 'Up to ' + db.air8_tenor_days + ' days' : '');
-  set('air8-advance-ratio', db.air8_advance_ratio_pct ? 'Up to ' + db.air8_advance_ratio_pct + '%' : '');
-  set('air8-indemnity', db.air8_indemnity_ratio ? db.air8_indemnity_ratio + '%' : '');
-  if (db.air8_limit_total_usdm) set('air8-total-proposed', db.air8_limit_total_usdm);
-  if (db.air8_insurance_limit_usdm) set('air8-insurance-limit', db.air8_insurance_limit_usdm);
-  if (db.air8_credit_days) set('air8-credit-days', db.air8_credit_days);
-
-  // ── Source footer ──
-  set('source-note', db.source || '');
+  // Trigger all calculations
+  if (typeof calcHighlightsYoY === 'function') calcHighlightsYoY();
+  if (typeof calcMetrics === 'function') calcMetrics();
+  if (typeof calcLiqYoY === 'function') calcLiqYoY();
 }
 
 function fillFromAPI(b, product, oaDays) {
